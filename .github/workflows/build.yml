@@ -1,0 +1,23 @@
+name: Build APK
+on: [push, workflow_dispatch]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Buka berkas.zip
+        run: if [ -f berkas.zip ]; then unzip -o -q berkas.zip; fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Rakit APK
+        run: cd berkas && gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Berkas-apk
+          path: berkas/app/build/outputs/apk/debug/app-debug.apk
